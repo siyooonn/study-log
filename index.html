@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyLog - 스마트 공부 시간 기록 서비스</title>
+  <!-- FontAwesome for Premium Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header>
+    <div class="nav-container">
+      <a href="#" class="logo">
+        <span class="logo-icon">⚡</span> StudyLog
+      </a>
+      <div class="nav-right">
+        <div id="currentTime" class="current-time">
+          <i class="far fa-clock"></i> 2026-06-21 00:00:00
+        </div>
+        <button id="userProfileBtn" class="user-profile-btn">
+          <span class="avatar" id="avatarText">L</span>
+          <span id="userProfileText">로그인</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main>
+    
+    <!-- 1. GOAL MANAGEMENT (Left Column) -->
+    <section class="card goal-column">
+      <h2 class="card-title">
+        <i class="fas fa-bullseye"></i> 목표 관리 및 달성률
+      </h2>
+      
+      <!-- Current Goal Stats -->
+      <div class="goal-metric">
+        <span class="goal-label">오늘 목표 공부 시간</span>
+        <div class="goal-value">
+          <span id="goalHoursText">6</span>
+          <span class="goal-unit">시간</span>
+        </div>
+      </div>
+      
+      <!-- Change Goal Form -->
+      <div class="form-group">
+        <label for="goalInput">목표 시간 설정 (시간)</label>
+        <div class="goal-input-box">
+          <input type="number" id="goalInput" min="1" max="24" value="6" placeholder="시간">
+          <button id="updateGoalBtn" class="btn btn-primary" style="width: auto; padding: 0.5rem 1rem;">변경</button>
+        </div>
+      </div>
+
+      <div class="divider" style="margin: 0.5rem 0;"></div>
+
+      <!-- Achievement Progress Bar -->
+      <div class="progress-container">
+        <div class="progress-header">
+          <span>오늘의 달성률</span>
+          <span id="achievementRatePercent" class="text-primary">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progressBarFill" class="progress-bar-fill"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">
+          <span>진행: <strong id="todayTotalText">0시간 0분</strong></span>
+          <span>목표: <strong id="goalTotalText">6시간</strong></span>
+        </div>
+      </div>
+
+      <div class="divider" style="margin: 0.5rem 0;"></div>
+
+      <!-- Today's Study Log Timeline -->
+      <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+        <h3 style="font-size: 0.95rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center;">
+          <span>오늘의 타임라인</span>
+          <span style="font-size: 0.75rem; color: var(--text-dim);" id="timelineCountText">0개 기록</span>
+        </h3>
+        <div id="todayLogsList" class="today-logs-list">
+          <!-- Dynamically populated log items -->
+          <div class="no-data-msg">오늘의 공부 기록이 없습니다.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TIMER (Middle Hero Column) -->
+    <section class="card timer-column">
+      <h2 class="card-title">
+        <i class="fas fa-stopwatch"></i> 공부 기록 타이머
+      </h2>
+
+      <!-- Subject Selection -->
+      <div class="form-group">
+        <label for="subjectSelect">공부할 과목 선택</label>
+        <select id="subjectSelect">
+          <option value="국어">📚 국어</option>
+          <option value="수학">📐 수학</option>
+          <option value="영어">🔤 영어</option>
+          <option value="러시아어">🇷🇺 러시아어</option>
+          <option value="컴퓨터과학">💻 컴퓨터과학</option>
+        </select>
+      </div>
+
+      <!-- Stopwatch Circle UI -->
+      <div class="timer-container">
+        <div id="timerCircle" class="timer-circle">
+          <span id="timerTime" class="timer-time">00:00:00</span>
+          <span id="timerSubjectDisplay" class="timer-subject-display">국어</span>
+        </div>
+      </div>
+
+      <!-- Stopwatch Controls -->
+      <div class="timer-controls">
+        <button id="startTimerBtn" class="btn btn-timer btn-start">
+          <i class="fas fa-play"></i> 시작
+        </button>
+        <button id="pauseTimerBtn" class="btn btn-timer btn-pause" style="display: none;">
+          <i class="fas fa-pause"></i> 일시정지
+        </button>
+        <button id="stopTimerBtn" class="btn btn-timer btn-stop" disabled>
+          <i class="fas fa-stop"></i> 종료 및 저장
+        </button>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Manual Log Entry Form -->
+      <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+        <h3 style="font-size: 0.95rem; font-weight: 600;">
+          <i class="fas fa-keyboard"></i> 수동 공부 기록 추가
+        </h3>
+        
+        <div class="flex-row">
+          <div class="form-group" style="flex: 1.2;">
+            <select id="manualSubjectSelect" style="padding: 0.6rem 0.8rem; font-size: 0.85rem;">
+              <option value="국어">📚 국어</option>
+              <option value="수학">📐 수학</option>
+              <option value="영어">🔤 영어</option>
+              <option value="러시아어">🇷🇺 러시아어</option>
+              <option value="컴퓨터과학">💻 컴퓨터과학</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <input type="number" id="manualDurationInput" min="1" max="1440" placeholder="분 단위" style="padding: 0.6rem 0.8rem; font-size: 0.85rem;">
+          </div>
+          <div class="form-group" style="flex: 1.2;">
+            <input type="date" id="manualDateInput" style="padding: 0.6rem 0.8rem; font-size: 0.85rem;">
+          </div>
+        </div>
+        
+        <button id="saveManualBtn" class="btn btn-secondary" style="padding: 0.6rem; font-size: 0.85rem;">
+          <i class="fas fa-plus"></i> 수동 기록 저장
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. STATISTICS & VISUALIZATION (Right Column) -->
+    <section class="card stats-column">
+      <h2 class="card-title">
+        <i class="fas fa-chart-line"></i> 학습 통계 시각화
+      </h2>
+
+      <!-- Text Stats Summary -->
+      <div class="stats-summary-grid">
+        <div class="stat-box">
+          <span class="goal-label">오늘 총 공부 시간</span>
+          <div id="statTodayTotal" class="stat-num text-primary">0분</div>
+        </div>
+        <div class="stat-box">
+          <span class="goal-label">최근 7일 누적</span>
+          <div id="stat7DaysTotal" class="stat-num text-secondary">0시간</div>
+        </div>
+      </div>
+
+      <!-- Trend Chart (Mixed Bar/Line) -->
+      <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        <span class="goal-label" style="display: flex; justify-content: space-between;">
+          <span>일별 학습 시간 추이 (최근 7일)</span>
+          <span style="font-size: 0.75rem; color: var(--color-primary);">■ 시간 (Bar)  —— 누적 (Line)</span>
+        </span>
+        <div class="chart-wrapper">
+          <canvas id="chartTrend"></canvas>
+        </div>
+      </div>
+
+      <!-- Subject Ratio Chart (Doughnut) -->
+      <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
+        <span class="goal-label">과목별 학습 비중</span>
+        <div class="chart-wrapper" style="height: 180px;">
+          <canvas id="chartRatio"></canvas>
+        </div>
+      </div>
+
+      <!-- Subject Cumulative text details -->
+      <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
+        <span class="goal-label">과목별 7일 누적 공부 시간</span>
+        <div id="subjectTotalsList" class="subject-totals-list">
+          <!-- Dynamically populated text summary of subjects -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- AUTHENTICATION MODAL -->
+  <div id="authModal" class="modal-overlay">
+    <div class="modal-container">
+      
+      <!-- Tabs to switch between Login and Sign Up -->
+      <div class="auth-tabs">
+        <div id="tabLogin" class="auth-tab active" onclick="switchAuthTab('login')">로그인</div>
+        <div id="tabSignup" class="auth-tab" onclick="switchAuthTab('signup')">회원가입</div>
+      </div>
+
+      <!-- Form Body -->
+      <div class="auth-body">
+        
+        <!-- Error / Success messages inside Modal -->
+        <div id="authErrorMsg" class="form-error mb-2">이메일 또는 비밀번호가 틀렸습니다.</div>
+        <div id="authSuccessMsg" class="form-success mb-2">회원가입에 성공했습니다!</div>
+
+        <!-- 1. LOGIN FORM -->
+        <form id="loginForm" class="auth-form active" onsubmit="handleLoginSubmit(event)">
+          <div class="form-group">
+            <label for="loginEmail">이메일 주소</label>
+            <input type="email" id="loginEmail" placeholder="example@email.com" required autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">비밀번호</label>
+            <input type="password" id="loginPassword" placeholder="비밀번호를 입력하세요" required autocomplete="current-password">
+          </div>
+          <button type="submit" class="btn btn-primary mt-2">
+            <i class="fas fa-sign-in-alt"></i> 로그인
+          </button>
+        </form>
+
+        <!-- 2. SIGNUP FORM -->
+        <form id="signupForm" class="auth-form" onsubmit="handleSignupSubmit(event)">
+          <div class="form-group">
+            <label for="signupEmail">이메일 주소</label>
+            <input type="email" id="signupEmail" placeholder="example@email.com" required autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label for="signupNickname">닉네임</label>
+            <input type="text" id="signupNickname" placeholder="닉네임 (최대 10자)" required maxlength="10">
+          </div>
+          <div class="form-group">
+            <label for="signupPassword">비밀번호</label>
+            <input type="password" id="signupPassword" placeholder="비밀번호 (6자 이상)" required minlength="6" autocomplete="new-password">
+          </div>
+          <div class="form-group">
+            <label for="signupConfirmPassword">비밀번호 확인</label>
+            <input type="password" id="signupConfirmPassword" placeholder="비밀번호를 한 번 더 입력하세요" required autocomplete="new-password">
+          </div>
+          <button type="submit" class="btn btn-primary mt-2">
+            <i class="fas fa-user-plus"></i> 회원가입 완료
+          </button>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastNotification" class="toast">
+    메시지 내용이 이곳에 표시됩니다.
+  </div>
+
+  <!-- Custom Logic Script -->
+  <script src="app.js"></script>
+</body>
+</html>
